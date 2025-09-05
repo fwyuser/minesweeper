@@ -123,7 +123,7 @@ public class RankingManager {
             
             JTextArea textArea = new JTextArea();
             textArea.setEditable(false);
-            textArea.setFont(new Font("Monospaced", Font.PLAIN, 14));
+            textArea.setFont(new Font("宋体", Font.PLAIN, 16));
             
             if (difficultyRankings.isEmpty()) {
                 textArea.append("暂无记录\n");
@@ -135,8 +135,8 @@ public class RankingManager {
                     Ranking ranking = difficultyRankings.get(i);
                     long minutes = ranking.getTimeSeconds() / 60;
                     long seconds = ranking.getTimeSeconds() % 60;
-                    textArea.printf("%d\t%s\t%02d:%02d\n",
-                            (i + 1), ranking.getUsername(), minutes, seconds);
+                    textArea.append(String.format("%d\t%s\t%02d:%02d\n",
+                            (i + 1), ranking.getUsername(), minutes, seconds));
                 }
             }
             

@@ -31,6 +31,8 @@ public class Game {
             difficulty = "中等";
         } else if (rows == 16 && cols == 30) {
             difficulty = "困难";
+        } else if (rows == 24 && cols == 30) {
+            difficulty = "专家";
         }
         
         // 初始化棋盘
@@ -104,18 +106,26 @@ public class Game {
     // 公开切换标记的方法
     public void toggleFlag(int row, int col) {
         if (isValidCell(row, col) && !board[row][col].isRevealed()) {
+            // 记录之前的状态
+            boolean wasMarkedAsMine = board[row][col].getMarkingState() == Cell.MarkingState.MINE;
+            
+            // 切换标记
             board[row][col].toggleFlag();
-            if (board[row][col].isFlagged()) {
-                flaggedCells.incrementAndGet();
-            } else {
+            
+            // 更新已标记格子计数
+            boolean isNowMarkedAsMine = board[row][col].getMarkingState() == Cell.MarkingState.MINE;
+            
+            if (wasMarkedAsMine && !isNowMarkedAsMine) {
                 flaggedCells.decrementAndGet();
+            } else if (!wasMarkedAsMine && isNowMarkedAsMine) {
+                flaggedCells.incrementAndGet();
             }
         }
     }
     
     // 公开揭示单元格的方法
     public void revealCell(int row, int col) {
-        if (!isValidCell(row, col) || board[row][col].isRevealed() || board[row][col].isFlagged()) {
+        if (!isValidCell(row, col) || board[row][col].isRevealed() || board[row][col].isMarked()) {
             return;
         }
         
@@ -223,7 +233,7 @@ public class Game {
             System.out.println();
         }
         
-        System.out.println("操作说明: 输入 'r 行 列' 揭示格子，输入 'f 行 列' 标记/取消标记地雷，输入 'q' 退出游戏");
+        System.out.println("操作说明: 输入 'r 行 列' 揭示格子，输入 'f 行 列' 循环切换标记状态(无标记->地雷(!)->疑问(?)->无标记)，输入 'q' 退出游戏");
     }
     
     private long getElapsedTime() {
@@ -245,15 +255,7 @@ public class Game {
         }
     }
     
-    private void revealAllMines() {
-        for (int i = 0; i < rows; i++) {
-            for (int j = 0; j < cols; j++) {
-                if (board[i][j].hasMine()) {
-                    board[i][j].reveal();
-                }
-            }
-        }
-    }
+
     
     public void startGame(Scanner scanner) {
         boolean firstMove = true;

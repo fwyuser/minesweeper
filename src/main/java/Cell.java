@@ -1,13 +1,20 @@
 public class Cell {
     private boolean hasMine;
     private boolean isRevealed;
-    private boolean isFlagged;
+    private MarkingState markingState;
     private int adjacentMines;
+    
+    // 标记状态枚举
+    public enum MarkingState {
+        NONE,        // 无标记
+        MINE,        // 标记为地雷 (!)
+        QUESTION     // 标记为疑问 (?) 
+    }
     
     public Cell() {
         this.hasMine = false;
         this.isRevealed = false;
-        this.isFlagged = false;
+        this.markingState = MarkingState.NONE;
         this.adjacentMines = 0;
     }
     
@@ -27,12 +34,27 @@ public class Cell {
         this.isRevealed = true;
     }
     
-    public boolean isFlagged() {
-        return isFlagged;
+    public boolean isMarked() {
+        return markingState != MarkingState.NONE;
+    }
+    
+    public MarkingState getMarkingState() {
+        return markingState;
     }
     
     public void toggleFlag() {
-        this.isFlagged = !this.isFlagged;
+        // 循环切换标记状态: 无标记 -> 地雷标记 -> 疑问标记 -> 无标记
+        switch (markingState) {
+            case NONE:
+                markingState = MarkingState.MINE;
+                break;
+            case MINE:
+                markingState = MarkingState.QUESTION;
+                break;
+            case QUESTION:
+                markingState = MarkingState.NONE;
+                break;
+        }
     }
     
     public int getAdjacentMines() {
@@ -45,8 +67,10 @@ public class Cell {
     
     @Override
     public String toString() {
-        if (isFlagged) {
-            return "F";
+        if (markingState == MarkingState.MINE) {
+            return "!";
+        } else if (markingState == MarkingState.QUESTION) {
+            return "?";
         }
         if (!isRevealed) {
             return "*";
